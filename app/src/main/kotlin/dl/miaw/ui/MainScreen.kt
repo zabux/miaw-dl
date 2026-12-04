@@ -654,13 +654,16 @@ private fun PlatformSpecificContent(
         }
         "aio" -> {
             RenderText("Title", payload["title"])
-            RenderText("Source", payload["source"])
+            RenderText("Source", payload["extractor"])
             Spacer(Modifier.height(8.dp))
-            payload["medias"]?.asArray()?.forEach { el ->
-                val obj = el.asObject() ?: return@forEach
-                val type = obj["type"]?.asString()?.uppercase() ?: "MEDIA"
-                val quality = obj["q_text"]?.asString() ?: ""
-                RenderRow("$type $quality".trim(), obj["url"]?.asString())
+            val links = payload["links"]?.asObject()
+            listOf("video", "audio").forEach { type ->
+                links?.get(type)?.asArray()?.forEachIndexed { i, el ->
+                    val obj = el.asObject() ?: return@forEachIndexed
+                    val quality = obj["q_text"]?.asString() ?: ""
+                    val label = if (type == "video") "Video" else "Audio"
+                    RenderRow("$label $quality".trim(), obj["url"]?.asString())
+                }
             }
         }
         "pinterest" -> {

@@ -1,6 +1,8 @@
 package io.btch.downloader.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 // ── TikTok ────────────────────────────────────────────────────────────────
@@ -17,27 +19,26 @@ public data class TikTokResponse(
     public val thumbnail: String? = null,
     public val video: List<String>? = null,
     public val audio: List<String>? = null,
+    public val creator: String? = null,
 )
 
 // ── Instagram ─────────────────────────────────────────────────────────────
 
 @Serializable
 public data class InstagramMediaItem(
-    val thumbnail: String? = null,
-    val url: String? = null,
-)
-
-@Serializable
-public data class InstagramResponse(
     public val status: Boolean? = null,
-    public val developer: String? = null,
-    public val message: String? = null,
-    public val note: String? = null,
-    public val code: Int? = null,
-    public val result: List<InstagramMediaItem>? = null,
+    public val creator: String? = null,
+    public val thumbnail: String? = null,
+    public val url: String? = null,
 )
 
 // ── Twitter / X ───────────────────────────────────────────────────────────
+
+@Serializable
+public data class TwitterMedia(
+    public val hd: String? = null,
+    public val sd: String? = null,
+)
 
 @Serializable
 public data class TwitterResponse(
@@ -47,7 +48,8 @@ public data class TwitterResponse(
     public val note: String? = null,
     public val code: Int? = null,
     public val title: String? = null,
-    public val url: String? = null,
+    public val url: List<TwitterMedia>? = null,
+    public val creator: String? = null,
 )
 
 // ── YouTube ───────────────────────────────────────────────────────────────
@@ -82,27 +84,21 @@ public data class FacebookResponse(
 // ── MediaFire ─────────────────────────────────────────────────────────────
 
 @Serializable
-public data class MediaFireFileInfo(
-    val status: Boolean? = null,
-    val filename: String? = null,
-    val filesize: String? = null,
-    val filesizeH: String? = null,
-    val type: String? = null,
-    val upload_date: String? = null,
-    val owner: String? = null,
-    val ext: String? = null,
-    val mimetype: String? = null,
-    val url: String? = null,
-)
-
-@Serializable
 public data class MediaFireResponse(
     public val status: Boolean? = null,
     public val developer: String? = null,
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: MediaFireFileInfo? = null,
+    public val filename: String? = null,
+    public val filesize: String? = null,
+    public val filesizeH: String? = null,
+    public val type: String? = null,
+    public val upload_date: String? = null,
+    public val owner: String? = null,
+    public val ext: String? = null,
+    public val mimetype: String? = null,
+    public val url: String? = null,
 )
 
 // ── CapCut ────────────────────────────────────────────────────────────────
@@ -132,12 +128,12 @@ public data class GoogleDriveFileInfo(
 
 @Serializable
 public data class GoogleDriveResponse(
-    public val status: Boolean? = null,
+    public val success: Boolean? = null,
     public val developer: String? = null,
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: GoogleDriveFileInfo? = null,
+    public val data: GoogleDriveFileInfo? = null,
 )
 
 // ── Pinterest ─────────────────────────────────────────────────────────────
@@ -157,10 +153,11 @@ public data class PinterestPin(
     val description: String? = null,
     val pin_url: String? = null,
     val image_url: String? = null,
-    val images: Map<String, String>? = null,
+    val images: Map<String, JsonObject>? = null,
     val video_url: String? = null,
     val is_video: Boolean? = null,
     val uploader: PinterestUploader? = null,
+    val user: PinterestUploader? = null,
 )
 
 @Serializable
@@ -181,7 +178,7 @@ public data class PinterestApiResult(
 
 @Serializable
 public data class PinterestResponse(
-    public val status: Boolean? = null,
+    public val success: Boolean? = null,
     public val developer: String? = null,
     public val message: String? = null,
     public val note: String? = null,
@@ -192,29 +189,47 @@ public data class PinterestResponse(
 // ── All-In-One (AIO) ──────────────────────────────────────────────────────
 
 @Serializable
-public data class AioResult(
-    val status: String? = null,
-    val mess: String? = null,
-    val p: String? = null,
-    val vid: String? = null,
-    val title: String? = null,
-    val t: Int? = null,
-    val a: String? = null,
-    val links: JsonObject? = null,
-    val related: List<JsonObject>? = null,
+public data class AioLink(
+    public val q_text: String? = null,
+    public val size: String? = null,
+    public val url: String? = null,
+)
+
+@Serializable
+public data class AioLinks(
+    public val video: List<AioLink>? = null,
+    public val audio: List<AioLink>? = null,
+)
+
+@Serializable
+public data class AioAuthor(
+    public val username: String? = null,
+    public val full_name: String? = null,
+    public val avatar: String? = null,
+)
+
+@Serializable
+public data class AioData(
+    public val page: String? = null,
+    public val extractor: String? = null,
+    public val status: String? = null,
+    public val keyword: String? = null,
+    public val title: String? = null,
+    public val thumbnail: String? = null,
+    public val links: AioLinks? = null,
+    public val author: AioAuthor? = null,
 )
 
 @Serializable
 public data class AioResponse(
-    public val status: Boolean? = null,
+    public val status: String? = null,
+    public val mess: String? = null,
+    public val p: String? = null,
     public val developer: String? = null,
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: AioResult? = null,
-    public val data: JsonObject? = null,
-    public val mp4: JsonObject? = null,
-    public val mp3: JsonObject? = null,
+    public val data: AioData? = null,
 )
 
 // ── Xiaohongshu ───────────────────────────────────────────────────────────
@@ -360,44 +375,24 @@ public data class SnackVideoCreator(
 )
 
 @Serializable
-public data class SnackVideoResult(
-    val status: Boolean? = null,
-    val url: String? = null,
-    val title: String? = null,
-    val description: String? = null,
-    val thumbnail: String? = null,
-    val uploadDate: String? = null,
-    val videoUrl: String? = null,
-    val duration: String? = null,
-    val interaction: SnackVideoInteraction? = null,
-    val creator: SnackVideoCreator? = null,
-)
-
-@Serializable
 public data class SnackVideoResponse(
     public val status: Boolean? = null,
     public val developer: String? = null,
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: SnackVideoResult? = null,
+    public val url: String? = null,
+    public val title: String? = null,
+    public val description: String? = null,
+    public val thumbnail: String? = null,
+    public val uploadDate: String? = null,
+    public val videoUrl: String? = null,
+    public val duration: String? = null,
+    public val interaction: SnackVideoInteraction? = null,
+    public val creator: SnackVideoCreator? = null,
 )
 
 // ── Cocofun ───────────────────────────────────────────────────────────────
-
-@Serializable
-public data class CocofunResult(
-    val status: Boolean? = null,
-    val topic: String? = null,
-    val caption: String? = null,
-    val play: Int? = null,
-    val like: Int? = null,
-    val share: Int? = null,
-    val duration: Int? = null,
-    val thumbnail: String? = null,
-    val watermark: String? = null,
-    val no_watermark: String? = null,
-)
 
 @Serializable
 public data class CocofunResponse(
@@ -406,7 +401,15 @@ public data class CocofunResponse(
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: CocofunResult? = null,
+    public val topic: String? = null,
+    public val caption: String? = null,
+    public val play: Int? = null,
+    public val like: Int? = null,
+    public val share: Int? = null,
+    public val duration: Int? = null,
+    public val thumbnail: String? = null,
+    public val watermark: String? = null,
+    public val no_watermark: String? = null,
 )
 
 // ── Spotify ───────────────────────────────────────────────────────────────
@@ -432,7 +435,7 @@ public data class SpotifyResult(
     val thumbnail: String? = null,
     val duration: Double? = null,
     val message: String? = null,
-    val subtitles: List<String>? = null,
+    val subtitles: List<JsonObject>? = null,
     val formats: List<SpotifyFormat>? = null,
 )
 
@@ -443,26 +446,38 @@ public data class SpotifyResponse(
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: SpotifyResult? = null,
+    @SerialName("res_data") public val resData: SpotifyResult? = null,
 )
 
 // ── YouTube Search (YTS) ──────────────────────────────────────────────────
 
 @Serializable
+public data class YtsAuthor(
+    public val name: String? = null,
+    public val url: String? = null,
+)
+
+@Serializable
+public data class YtsDuration(
+    public val seconds: Int? = null,
+    public val timestamp: String? = null,
+)
+
+@Serializable
 public data class YtsVideo(
-    val status: Boolean? = null,
-    val title: String? = null,
-    val url: String? = null,
-    val videoId: String? = null,
-    val author: String? = null,
-    val authorId: String? = null,
-    val authorUrl: String? = null,
-    val description: String? = null,
-    val duration: String? = null,
-    val views: Int? = null,
-    val uploadedAt: String? = null,
-    val thumbnail: String? = null,
-    val type: String? = null,
+    public val type: String? = null,
+    public val videoId: String? = null,
+    public val url: String? = null,
+    public val title: String? = null,
+    public val description: String? = null,
+    public val image: String? = null,
+    public val thumbnail: String? = null,
+    public val seconds: Int? = null,
+    public val timestamp: String? = null,
+    public val duration: YtsDuration? = null,
+    public val ago: String? = null,
+    public val views: Int? = null,
+    public val author: YtsAuthor? = null,
 )
 
 @Serializable
@@ -472,20 +487,10 @@ public data class YtsResponse(
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: YtsVideo? = null,
+    public val all: List<YtsVideo>? = null,
 )
 
 // ── SoundCloud ────────────────────────────────────────────────────────────
-
-@Serializable
-public data class SoundCloudResult(
-    val status: Boolean? = null,
-    val title: String? = null,
-    val thumbnail: String? = null,
-    val audio: String? = null,
-    val downloadMp3: String? = null,
-    val downloadArtwork: String? = null,
-)
 
 @Serializable
 public data class SoundCloudResponse(
@@ -494,22 +499,18 @@ public data class SoundCloudResponse(
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: SoundCloudResult? = null,
+    public val title: String? = null,
+    public val thumbnail: String? = null,
+    public val audio: String? = null,
+    public val downloadMp3: String? = null,
+    public val downloadArtwork: String? = null,
 )
 
 // ── Threads ───────────────────────────────────────────────────────────────
 
 @Serializable
-public data class ThreadsResult(
-    val status: Boolean? = null,
-    val type: String? = null,
-    val image: String? = null,
-    val video: String? = null,
-)
-
-@Serializable
 public data class ThreadsResponse(
-    public val status: Boolean? = null,
+    public val status: JsonElement? = null,
     public val developer: String? = null,
     public val message: String? = null,
     public val note: String? = null,
@@ -518,26 +519,9 @@ public data class ThreadsResponse(
     public val image: String? = null,
     public val video: String? = null,
     public val download: String? = null,
-    public val result: ThreadsResult? = null,
 )
 
 // ── Kuaishou ──────────────────────────────────────────────────────────────
-
-@Serializable
-public data class KuaishouResult(
-    val success: Boolean? = null,
-    val videoUrl: String? = null,
-    val title: String? = null,
-    val author: String? = null,
-    val username: String? = null,
-    val likeCount: Int? = null,
-    val commentCount: Int? = null,
-    val viewCount: Int? = null,
-    val width: Int? = null,
-    val height: Int? = null,
-    val duration: Long? = null,
-    val rawUrl: String? = null,
-)
 
 @Serializable
 public data class KuaishouResponse(
@@ -546,5 +530,16 @@ public data class KuaishouResponse(
     public val message: String? = null,
     public val note: String? = null,
     public val code: Int? = null,
-    public val result: KuaishouResult? = null,
+    public val success: Boolean? = null,
+    public val videoUrl: String? = null,
+    public val title: String? = null,
+    public val author: String? = null,
+    public val username: String? = null,
+    public val likeCount: Int? = null,
+    public val commentCount: Int? = null,
+    public val viewCount: Int? = null,
+    public val width: Int? = null,
+    public val height: Int? = null,
+    public val duration: Long? = null,
+    public val rawUrl: String? = null,
 )

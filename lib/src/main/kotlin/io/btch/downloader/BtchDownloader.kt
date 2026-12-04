@@ -67,6 +67,9 @@ public class BtchDownloader(
         if (!response.status.isSuccess()) {
             throw Exception("HTTP ${response.status.value}: $body")
         }
+        if (body.trimStart().startsWith("\"")) {
+            throw Exception(body.trim().trim('"'))
+        }
         return json.decodeFromString(body)
     }
 
@@ -76,7 +79,7 @@ public class BtchDownloader(
     public suspend fun ttdl(url: String): TikTokResponse = fetch("ttdl", url)
 
     /** Instagram Reels/Posts/TV/Stories downloader. */
-    public suspend fun igdl(url: String): InstagramResponse = fetch("igdl", url)
+    public suspend fun igdl(url: String): List<InstagramMediaItem> = fetch("igdl", url)
 
     /** Twitter (X) video downloader. */
     public suspend fun twitter(url: String): TwitterResponse = fetch("twitter", url)

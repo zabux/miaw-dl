@@ -49,15 +49,14 @@ class BtchDownloaderTest {
     // ── Instagram ─────────────────────────────────────────────────────────
 
     @Test
-    fun `igdl returns InstagramResponse`() = runTest {
+    fun `igdl returns media list`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":[{"thumbnail":"https://t.com","url":"https://u.com"}]}
+            [{"status":true,"creator":"user","thumbnail":"https://t.com","url":"https://u.com"}]
         """.trimIndent())
 
         val res = client.igdl("https://instagram.com/reel/123")
-        assertEquals(true, res.status)
-        assertNotNull(res.result)
-        assertEquals(1, res.result?.size)
+        assertEquals(1, res.size)
+        assertEquals("https://u.com", res.first().url)
     }
 
     // ── Twitter ───────────────────────────────────────────────────────────
@@ -65,12 +64,12 @@ class BtchDownloaderTest {
     @Test
     fun `twitter returns TwitterResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"title":"Tweet","url":"https://video.com"}
+            {"developer":"test","status":true,"title":"Tweet","url":[{"hd":"https://hd.com","sd":"https://sd.com"}],"creator":"user"}
         """.trimIndent())
 
         val res = client.twitter("https://twitter.com/u/status/123")
         assertEquals("Tweet", res.title)
-        assertNotNull(res.url)
+        assertEquals("https://hd.com", res.url?.first()?.hd)
     }
 
     // ── YouTube ───────────────────────────────────────────────────────────
@@ -118,12 +117,12 @@ class BtchDownloaderTest {
     @Test
     fun `gdrive returns GoogleDriveResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"filename":"file.pdf","filesize":"1024","downloadUrl":"https://dl"}}
+            {"success":true,"developer":"test","data":{"filename":"file.pdf","filesize":"1024","downloadUrl":"https://dl"}}
         """.trimIndent())
 
         val res = client.gdrive("https://drive.google.com/file/d/abc")
-        assertNotNull(res.result)
-        assertEquals("file.pdf", res.result?.filename)
+        assertEquals(true, res.success)
+        assertEquals("file.pdf", res.data?.filename)
     }
 
     // ── Pinterest ─────────────────────────────────────────────────────────
@@ -131,11 +130,11 @@ class BtchDownloaderTest {
     @Test
     fun `pinterest returns PinterestResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"query":"wallpaper","count":2,"result":[{"id":"1","title":"Pin","image_url":"https://img"}]}}
+            {"developer":"test","success":true,"result":{"query":"wallpaper","count":2,"result":[{"id":"1","title":"Pin","image_url":"https://img"}]}}
         """.trimIndent())
 
         val res = client.pinterest("https://pin.it/abc")
-        assertEquals(true, res.status)
+        assertEquals(true, res.success)
         assertEquals("wallpaper", res.result?.query)
     }
 
@@ -181,12 +180,12 @@ class BtchDownloaderTest {
     @Test
     fun `snackvideo returns SnackVideoResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"title":"SV","videoUrl":"https://v.com","creator":{"name":"Creator"}}}
+            {"developer":"test","status":true,"title":"SV","videoUrl":"https://v.com","creator":{"name":"Creator"}}
         """.trimIndent())
 
         val res = client.snackvideo("https://s.snackvideo.com/p/abc")
-        assertEquals("SV", res.result?.title)
-        assertEquals("Creator", res.result?.creator?.name)
+        assertEquals("SV", res.title)
+        assertEquals("Creator", res.creator?.name)
     }
 
     // ── Cocofun ───────────────────────────────────────────────────────────
@@ -194,12 +193,12 @@ class BtchDownloaderTest {
     @Test
     fun `cocofun returns CocofunResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"topic":"funny","caption":"lol","watermark":"https://wm","no_watermark":"https://nowm"}}
+            {"developer":"test","status":true,"topic":"funny","caption":"lol","watermark":"https://wm","no_watermark":"https://nowm"}
         """.trimIndent())
 
         val res = client.cocofun("https://www.icocofun.com/share/post/123")
-        assertEquals("funny", res.result?.topic)
-        assertNotNull(res.result?.no_watermark)
+        assertEquals("funny", res.topic)
+        assertNotNull(res.no_watermark)
     }
 
     // ── Spotify ───────────────────────────────────────────────────────────
@@ -207,12 +206,12 @@ class BtchDownloaderTest {
     @Test
     fun `spotify returns SpotifyResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"title":"Track","thumbnail":"https://t.com","formats":[{"url":"https://mp3","quality":"320kbps","ext":"mp3"}]}}
+            {"developer":"test","status":true,"res_data":{"title":"Track","thumbnail":"https://t.com","formats":[{"url":"https://mp3","quality":"320kbps","ext":"mp3"}]}}
         """.trimIndent())
 
         val res = client.spotify("https://open.spotify.com/track/abc")
-        assertEquals("Track", res.result?.title)
-        assertNotNull(res.result?.formats)
+        assertEquals("Track", res.resData?.title)
+        assertNotNull(res.resData?.formats)
     }
 
     // ── YouTube Search ────────────────────────────────────────────────────
@@ -220,11 +219,12 @@ class BtchDownloaderTest {
     @Test
     fun `yts returns YtsResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"title":"Movie Trailer","url":"https://youtube.com/watch?v=abc","views":1000}}
+            {"developer":"test","status":true,"all":[{"type":"video","title":"Movie Trailer","url":"https://youtube.com/watch?v=abc","views":1000,"author":{"name":"Channel","url":"https://youtube.com/@c"}}]}
         """.trimIndent())
 
         val res = client.yts("movie 2024")
-        assertEquals("Movie Trailer", res.result?.title)
+        assertEquals("Movie Trailer", res.all?.first()?.title)
+        assertEquals("Channel", res.all?.first()?.author?.name)
     }
 
     // ── SoundCloud ────────────────────────────────────────────────────────
@@ -232,12 +232,12 @@ class BtchDownloaderTest {
     @Test
     fun `soundcloud returns SoundCloudResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"title":"SC Track","audio":"https://au.com","downloadMp3":"https://mp3.com"}}
+            {"developer":"test","status":true,"title":"SC Track","audio":"https://au.com","downloadMp3":"https://mp3.com"}
         """.trimIndent())
 
         val res = client.soundcloud("https://soundcloud.com/u/track")
-        assertEquals("SC Track", res.result?.title)
-        assertNotNull(res.result?.audio)
+        assertEquals("SC Track", res.title)
+        assertNotNull(res.audio)
     }
 
     // ── Threads ───────────────────────────────────────────────────────────
@@ -245,12 +245,23 @@ class BtchDownloaderTest {
     @Test
     fun `threads returns ThreadsResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"type":"video","image":"https://img","video":"https://vid"}}
+            {"developer":"test","status":true,"type":"video","image":"https://img","video":"https://vid"}
         """.trimIndent())
 
         val res = client.threads("https://www.threads.net/@u/post/abc")
-        assertEquals("video", res.result?.type)
-        assertNotNull(res.result?.video)
+        assertEquals("video", res.type)
+        assertNotNull(res.video)
+    }
+
+    @Test
+    fun `threads error body still parses`() = runTest {
+        val client = mockClient("""
+            {"status":500,"type":"error","message":"Failed request!"}
+        """.trimIndent())
+
+        val res = client.threads("https://www.threads.net/@u/post/abc")
+        assertEquals("error", res.type)
+        assertEquals("Failed request!", res.message)
     }
 
     // ── Kuaishou ──────────────────────────────────────────────────────────
@@ -258,12 +269,12 @@ class BtchDownloaderTest {
     @Test
     fun `kuaishou returns KuaishouResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"success":true,"videoUrl":"https://v.com","title":"KS Video","author":"Author","likeCount":100}}
+            {"developer":"test","success":true,"videoUrl":"https://v.com","title":"KS Video","author":"Author","likeCount":100}
         """.trimIndent())
 
         val res = client.kuaishou("https://v.kuaishou.com/abc")
-        assertEquals(true, res.result?.success)
-        assertEquals("KS Video", res.result?.title)
+        assertEquals(true, res.success)
+        assertEquals("KS Video", res.title)
     }
 
     // ── All-In-One ────────────────────────────────────────────────────────
@@ -271,12 +282,13 @@ class BtchDownloaderTest {
     @Test
     fun `aio returns AioResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"status":"ok","title":"AIO Title","vid":"https://vid.com"}}
+            {"status":"success","mess":"ok","p":"convert","data":{"title":"AIO Title","links":{"video":[{"q_text":"720p","url":"https://vid.com"}]}}}
         """.trimIndent())
 
         val res = client.aio("https://tiktok.com/@u/v/123")
-        assertEquals("ok", res.result?.status)
-        assertEquals("AIO Title", res.result?.title)
+        assertEquals("success", res.status)
+        assertEquals("AIO Title", res.data?.title)
+        assertEquals("https://vid.com", res.data?.links?.video?.first()?.url)
     }
 
     // ── MediaFire ─────────────────────────────────────────────────────────
@@ -284,12 +296,12 @@ class BtchDownloaderTest {
     @Test
     fun `mediafire returns MediaFireResponse`() = runTest {
         val client = mockClient("""
-            {"developer":"test","status":true,"result":{"filename":"app.zip","filesize":"15MB","url":"https://dl.com"}}
+            {"developer":"test","status":true,"filename":"app.zip","filesize":"15MB","url":"https://dl.com"}
         """.trimIndent())
 
         val res = client.mediafire("https://www.mediafire.com/file/abc")
-        assertEquals("app.zip", res.result?.filename)
-        assertNotNull(res.result?.url)
+        assertEquals("app.zip", res.filename)
+        assertNotNull(res.url)
     }
 
     // ── Error response ────────────────────────────────────────────────────
