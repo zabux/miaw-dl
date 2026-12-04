@@ -1156,7 +1156,7 @@ private fun PlatformSelectionModal(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
+fun MainScreen(sharedText: String? = null, onSharedTextHandled: () -> Unit = {}) {
     val api = remember { BtchDownloader() }
     // remember{} never releases the client on activity recreation — close it explicitly.
     DisposableEffect(Unit) { onDispose { api.close() } }
@@ -1212,6 +1212,38 @@ fun MainScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var isDarkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode", true)) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    suspend fun fetchMedia() {
+        if (url.isBlank()) return
+        val isSearch = selectedPlatform == "yts"
+        AnalyticsManager.trackEvent("Fetch_Media", mapOf("platform" to selectedPlatform))
+        loading = true; result = null; error = null
+        try {
+            var targetUrl = if (isSearch) url else extractUrl(url)
+            if (selectedPlatform == "threads") {
+                targetUrl = targetUrl.replace("threads.net", "threads.com")
+            }
+            result = api.raw(
+                if (selectedPlatform == "ttdl") "api/downloader/tiktok" else selectedPlatform,
+                targetUrl
+            )
+        } catch (e: Exception) {
+            error = e.message ?: "Failed to fetch data"
+        } finally {
+            loading = false
+        }
+    }
+
+    // Link shared from another app: prefill, pick the platform, fetch.
+    LaunchedEffect(sharedText) {
+        if (sharedText != null) {
+            val link = extractUrl(sharedText)
+            autoDetectPlatform(link)?.let { selectedPlatform = it }
+            url = link
+            if (isUrl(link)) fetchMedia()
+            onSharedTextHandled()
+        }
+    }
 
     val scheme = if (isDarkMode) DarkBlue else LightBlueWhite
 
@@ -1371,23 +1403,7 @@ fun MainScreen() {
                             val isSearch = selectedPlatform == "yts"
                             Button(
                                 onClick = {
-                                    if (url.isBlank()) return@Button
-                                    AnalyticsManager.trackEvent("Fetch_Media", mapOf("platform" to selectedPlatform))
-                                    loading = true; result = null; error = null
-                                    scope.launch {
-                                        try {
-                                            var targetUrl = if (isSearch) url else extractUrl(url)
-                                            if (selectedPlatform == "threads") {
-                                                targetUrl = targetUrl.replace("threads.net", "threads.com")
-                                            }
-                                            result = api.raw(
-                                                if (selectedPlatform == "ttdl") "api/downloader/tiktok" else selectedPlatform,
-                                                targetUrl
-                                            )
-                                        }
-                                        catch (e: Exception) { error = e.message ?: "Failed to fetch data" }
-                                        finally { loading = false }
-                                    }
+                                    scope.launch { fetchMedia() }
                                 },
                                 modifier = Modifier.fillMaxWidth().height(44.dp),
                                 enabled = !loading && (isSearch && url.isNotBlank() || isUrl(extractUrl(url))),
