@@ -602,7 +602,13 @@ private fun PlatformSpecificContent(
         }
         "ttdl" -> {
             RenderText("Title", payload["title"])
+            RenderText("Creator", payload["author"]?.asObject()?.get("nickname"))
+            RenderText("Creator ID", payload["author"]?.asObject()?.get("unique_id"))
             Spacer(Modifier.height(8.dp))
+            RenderRow("Video (HD)", payload["hdplay"]?.asString())
+            RenderRow("Video", payload["play"]?.asString())
+            RenderRow("Audio", payload["music"]?.asString())
+            // Legacy ttdl shape, kept as a fallback.
             payload["video"]?.asArray()?.forEachIndexed { i, el -> RenderRow("Video ${i+1}", el.asString()) }
             payload["audio"]?.asArray()?.forEachIndexed { i, el -> RenderRow("Audio ${i+1}", el.asString()) }
         }
@@ -1374,7 +1380,10 @@ fun MainScreen() {
                                             if (selectedPlatform == "threads") {
                                                 targetUrl = targetUrl.replace("threads.net", "threads.com")
                                             }
-                                            result = api.raw(selectedPlatform, targetUrl)
+                                            result = api.raw(
+                                                if (selectedPlatform == "ttdl") "api/downloader/tiktok" else selectedPlatform,
+                                                targetUrl
+                                            )
                                         }
                                         catch (e: Exception) { error = e.message ?: "Failed to fetch data" }
                                         finally { loading = false }

@@ -33,7 +33,7 @@ object PlatformHealthManager {
 
     // Sample test inputs for each platform for fast status pinging
     private val testInputs = mapOf(
-        "ttdl"              to "https://www.tiktok.com/@omagadsus/video/7025456384175017243",
+        "ttdl"              to "https://vt.tiktok.com/ZSsq7CbQe/",
         "igdl"              to "https://www.instagram.com/p/ByxKbUSnubS/",
         "twitter"           to "https://twitter.com/gofoodindonesia/status/1229369819511709697",
         "youtube"           to "https://youtu.be/dQw4w9WgXcQ",
@@ -98,7 +98,10 @@ object PlatformHealthManager {
         ) return true
 
         return when (platformKey) {
-            "ttdl" -> !obj.hasItems("video") && !obj.hasItems("audio")
+            "ttdl" -> {
+                val data = obj["data"] as? JsonObject
+                data == null || (data.text("hdplay").isNullOrBlank() && data.text("play").isNullOrBlank())
+            }
             "twitter" -> (obj["url"] as? JsonArray)?.any { it is JsonObject && it.isNotEmpty() } != true
             "youtube" -> obj.text("mp4").isNullOrBlank() && obj.text("mp3").isNullOrBlank()
             "fbdown" -> obj.text("HD").isNullOrBlank() && obj.text("Normal_video").isNullOrBlank()
@@ -122,7 +125,9 @@ object PlatformHealthManager {
         cache[platformKey] = PlatformHealthInfo(HealthStatus.CHECKING)
 
         try {
-            val rawResponse = api.raw(platformKey, testUrl)
+            // ttdl is broken server-side; the mobile-API tiktok endpoint still works.
+            val endpoint = if (platformKey == "ttdl") "api/downloader/tiktok" else platformKey
+            val rawResponse = api.raw(endpoint, testUrl)
             val newStatus = if (isFailureBody(platformKey, rawResponse)) {
                 HealthStatus.DEGRADED
             } else {
